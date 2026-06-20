@@ -1,3 +1,14 @@
+#!/bin/bash
+
+# Configuration
+SERVER_URL="http://localhost:8080"
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+BLUE='\033[0;34m'
+NC='\033[0;0m' # No Color
+
+echo -e "${BLUE}=== Starting Go HTTP Exercise Verification Script ===${NC}\n"
+
 # Exercise 1: Basic Ping-Pong Server
 echo -e "${BLUE}[Exercise 1: /ping]${NC}"
 RESPONSE=$(curl -s "$SERVER_URL/ping")
@@ -101,3 +112,23 @@ else
     echo -e "${RED}✘ FAIL: Correct token rejected. Response: '$RESP_DASH_GOOD'${NC}"
 fi
 echo ""
+
+# Exercise 7: Simple Redirector
+echo -e "${BLUE}[Exercise 7: /legacy -> /v2]${NC}"
+# Test redirect status
+REDIRECT_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$SERVER_URL/legacy")
+if [ "$REDIRECT_STATUS" == "301" ]; then
+    echo -e "${GREEN}✔ PASS: Route /legacy issues a 301 Permanent Redirect${NC}"
+else
+    echo -e "${RED}✘ FAIL: Expected redirect status 301, got $REDIRECT_STATUS${NC}"
+fi
+
+# Test following the location redirect
+RESP_REDIRECT=$(curl -s -L "$SERVER_URL/legacy")
+if [[ "$RESP_REDIRECT" == *"version 2"* ]]; then
+    echo -e "${GREEN}✔ PASS: Followed redirect pipeline to /v2 successfully${NC}"
+else
+    echo -e "${RED}✘ FAIL: Target redirection payload path failed. Got: '$RESP_REDIRECT'${NC}"
+fi
+
+echo -e "\n${BLUE}=== Testing Complete ===${NC}"

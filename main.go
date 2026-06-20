@@ -13,6 +13,7 @@ func main() {
 	http.HandleFunc("/ping", pong)
 	http.HandleFunc("/count", counts)
 	http.HandleFunc("/calculate", calculating)
+	//http.HandleFunc("/agent", headerDetails)
 	fmt.Println("server is runing on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
@@ -20,7 +21,8 @@ func main() {
 //no.1
 
 func pong(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprint(w, "pong")
+
+	w.Write([]byte("pong"))
 }
 
 //no.2
@@ -33,9 +35,9 @@ func query(w http.ResponseWriter, r *http.Request) {
 	value := r.URL.Query().Get("name")
 
 	if value == "" || value == " " {
-		fmt.Fprint(w, "hello, Guest!")
+		w.Write([]byte("hello Guest!"))
 	}
-	fmt.Fprint(w, "hello ", value)
+	w.Write([]byte(value))
 
 }
 
@@ -61,15 +63,27 @@ func calculating(w http.ResponseWriter, r *http.Request) {
 
 	value1, _ := strconv.Atoi(val1)
 	value2, _ := strconv.Atoi(val2)
+	result1 := 0
 
-	// switch operator{
-	// case "add":
-	// 	return value1 + value2
-	// }
-
-	if operator == "add" || operator == "+" {
-		result1 := value1 + value2
+	switch operator {
+	case "add":
+		result1 = value1 + value2
 		fmt.Fprint(w, "the result is ", result1)
+	case "subtract":
+		result1 = value1 - value2
+		fmt.Fprint(w, "the result is ", result1)
+	case "multiply":
+		result1 = value1 * value2
+		fmt.Fprint(w, "the result is ", result1)
+	default:
+		fmt.Fprint(w, "operation is unknown", http.StatusBadRequest)
 	}
 
 }
+
+// no.5
+// func headerDetails(w http.ResponseWriter, r*http.Request){
+
+// 	request:= r.
+
+// }
