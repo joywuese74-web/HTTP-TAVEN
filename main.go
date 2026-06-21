@@ -9,11 +9,12 @@ import (
 )
 
 func main() {
-	http.HandleFunc("/hello", query)
+
 	http.HandleFunc("/ping", pong)
+	http.HandleFunc("/hello", query)
 	http.HandleFunc("/count", counts)
 	http.HandleFunc("/calculate", calculating)
-	//http.HandleFunc("/agent", headerDetails)
+	http.HandleFunc("/agent", headerDetails)
 	fmt.Println("server is runing on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
@@ -30,22 +31,24 @@ func pong(w http.ResponseWriter, r *http.Request) {
 func query(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != "GET" {
+		w.WriteHeader(405)
 		fmt.Fprint(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
 	value := r.URL.Query().Get("name")
 
-	if value == "" || value == " " {
-		w.Write([]byte("hello Guest!"))
+	if value == "" {
+		w.Write([]byte("Hello, Guest!"))
 	}
-	w.Write([]byte(value))
+	fmt.Fprint(w, "Hello, ", value, "!")
 
 }
 
 //no.3
 
 func counts(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
-		fmt.Fprint(w, "send a POST request with text ot count words")
+	if r.Method == "GET" {
+		fmt.Fprint(w, "Send a POST request with text to count words")
+		return
 	} else if r.Method == http.MethodPost {
 		reading, _ := io.ReadAll(r.Body)
 		value := len(string(reading))
@@ -63,6 +66,12 @@ func calculating(w http.ResponseWriter, r *http.Request) {
 
 	value1, _ := strconv.Atoi(val1)
 	value2, _ := strconv.Atoi(val2)
+
+	if operator != "add" || operator != "subtract" || operator != "multiply" {
+		w.WriteHeader(400)
+		fmt.Fprint(w, "operator is unknown", http.StatusBadRequest)
+	}
+
 	result1 := 0
 
 	switch operator {
@@ -76,14 +85,18 @@ func calculating(w http.ResponseWriter, r *http.Request) {
 		result1 = value1 * value2
 		fmt.Fprint(w, "the result is ", result1)
 	default:
-		fmt.Fprint(w, "operation is unknown", http.StatusBadRequest)
+		fmt.Fprint(w, "operation is unknown")
 	}
 
 }
 
 // no.5
-// func headerDetails(w http.ResponseWriter, r*http.Request){
+func headerDetails(w http.ResponseWriter, r *http.Request) {
+	//header:=request
+	request := r.Header.Get("User-Agent")
+	if request == "" || request == " " {
+		fmt.Fprint(w, "header is missing")
+	}
+	fmt.Fprint(w, "You are visiting us using: [User-Agent Info]", request)
 
-// 	request:= r.
-
-// }
+}
