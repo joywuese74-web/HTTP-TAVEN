@@ -15,6 +15,10 @@ func main() {
 	http.HandleFunc("/count", counts)
 	http.HandleFunc("/calculate", calculating)
 	http.HandleFunc("/agent", headerDetails)
+	http.HandleFunc("/dashboard", ApiKey)
+	http.HandleFunc("/legacy", Redirection)
+	http.HandleFunc("/v2", Again)
+
 	fmt.Println("server is runing on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
@@ -99,4 +103,31 @@ func headerDetails(w http.ResponseWriter, r *http.Request) {
 	}
 	fmt.Fprint(w, "You are visiting us using: [User-Agent Info]", request)
 
+}
+
+//no.6
+
+func ApiKey(w http.ResponseWriter, r *http.Request) {
+	header := r.Header.Get("X-API-Key")
+	hardcoded := "secret123"
+
+	if header == hardcoded {
+		w.WriteHeader(200)
+		fmt.Fprint(w, "Welcome", http.StatusOK)
+	} else {
+		w.WriteHeader(401)
+		fmt.Fprint(w, "bad key", http.StatusUnauthorized)
+		return
+
+	}
+}
+
+//no.7
+
+func Redirection(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, "/v2", 301)
+}
+
+func Again(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprint(w, "Welcome to version 2")
 }
